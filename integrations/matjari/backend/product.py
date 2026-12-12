@@ -1,6 +1,7 @@
 """Pure draft boundary; no Odoo writes or networking."""
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+import re
 from typing import Callable, Literal, Mapping
 
 Mode = Literal["training", "live"]
@@ -22,7 +23,7 @@ def prepare_product(payload: Mapping[str, object], session: Session,
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 128:
         raise ValueError("invalid product name")
     raw = payload["sale_price"]
-    if not isinstance(raw, str) or len(raw) > 24:
+    if not isinstance(raw, str) or not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,6})?", raw):
         raise ValueError("invalid price")
     try:
         price = Decimal(raw)

@@ -15,7 +15,7 @@ const ProductForm = defineComponent({
     const [result, setResult] = useState<string | null>(null);
     return <form onSubmit={e => {
       e.preventDefault();
-      if (streaming || !name.trim() || name.trim().length > 128 || !price.trim() ||
+      if (streaming || !name.trim() || name.trim().length > 128 || !/^[0-9]{1,9}(?:\.[0-9]{1,6})?$/.test(price) ||
           !Number.isFinite(Number(price)) || Number(price) < 0 || Number(price) > 999999999) return;
       setResult("تمت محاكاة إضافة الصنف: " + name.trim() + " — السعر: " + price);
     }}>

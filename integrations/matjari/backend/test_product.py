@@ -27,7 +27,7 @@ class ProductBoundaryTests(unittest.TestCase):
             prepare_product(dict(self.payload, company_id=2), self.training, lambda _: True)
 
     def test_invalid_prices(self):
-        for price in ("NaN", "Infinity", "-1", "1e100", "", 123):
+        for price in ("NaN", "Infinity", "-1", "1e100", "1e-999999999", "1.1234567", "", 123):
             with self.subTest(price=price), self.assertRaises(ValueError):
                 prepare_product(dict(self.payload, sale_price=price), self.training, lambda _: True)
 
