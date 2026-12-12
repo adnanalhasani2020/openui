@@ -1,28 +1,22 @@
-# Matjari OpenUI integration
+# مساعد متجري على أودو 20
 
-Isolated prototype based on actual sources in the connected Odoo repositories. No upstream OpenUI runtime modifications.
+توجد إضافة أودو الجاهزة للتركيب في `addons/matjari_assistant`. أضف مجلد `addons` إلى مسارات الإضافات، وحدّث قائمة التطبيقات وثبّت `matjari_assistant`. افتح **مساعد متجري** من قائمة أودو، أو افتح `/matjari/assistant` بعد تسجيل الدخول. ملفات الواجهة المبنية مرفقة، ويحتاج تطويرها إلى Node.js.
 
-## What is implemented
+| العملية | السلوك |
+| --- | --- |
+| إضافة صنف | يفتح المساعد نموذج أودو الفعلي داخل المحادثة للمستخدم الداخلي الذي يملك صلاحية الإنشاء. يحمل النموذج الحقول والوحدات والضرائب وفق الإضافات والشركة والمستخدم. بعد الحفظ يعرض اسم السجل، ويمكن بدء صنف آخر. تعديل كمية المخزون يتبع إجراءات أودو المعتادة. |
+| الأسرة | تعرض إضافة الأسرة العائلات والعضويات. يستطيع صاحب الأسرة إنشاء أسرة ودعوة رقم مسجل، ويستطيع المدعو قبول الدعوة أو رفضها. |
+| تفويض الشراء | عند تثبيت إضافة تجارة الأسرة، يستطيع صاحب الأسرة تحديد متجر معتمد وعضو نشط وسقف ومدة، واختيار جميع الأصناف أو قائمة سماح أو حجب من كتالوج المتجر. يحوّل المتصفح التوقيت المحلي إلى UTC عند الإرسال. |
+| التجار | يبحث العميل في دليل التجار المتاح له ويطلب فتح حساب. يعرض المساعد الحالة التي يعيدها أودو. |
+| السندات | يعرض المساعد سندات العميل ويفتح صفحات الإضافة الأصلية للإنشاء والتفاصيل والمراجعة. تنفذ إضافة السندات الاعتماد والقيد المحاسبي. |
+| حساب الجوال | يفتح المسار الأصلي للتحقق في صفحة مستقلة. |
 
-- Limited product training editor using Odoo 20 `product.template` fields. It shows a payload preview, never saves.
-- Pure Python validation for the same draft field names. It is not an HTTP service and is not wired into the browser demo.
-- `contracts/odoo-surfaces.json`: source-reviewed route and field inventory for identity, family, merchant accounts and vouchers; **not an executable endpoint registry**.
-- Product editor deliberately omits combos, relational choices, tax/cost editing, and group-dependent tracking controls until the authenticated Odoo host can supply the effective view.
+تعرض واجهة البوابة الوظائف المتاحة بإضافات قاعدة البيانات. تطبّق الخدمات الأصلية قواعد الأهلية والملكية والصلاحيات في كل عملية. يمكن اختيار المهمة بزر أو بكتابة طلب عربي قصير. اختيار المهمة محلي ومحدد، ويمكن تشغيله دون مزود نماذج لغوية. تتطلب العمليات الحية اتصالًا بخادم أودو.
 
-```sh
-cd integrations/matjari
-python -m unittest discover -s backend -p 'test_*.py'
-cd web
-npm install
-npm run dev
-```
+## التطوير والاختبار
 
-No hosted OpenUI service is required for this static demo.
+من مجلد `web` استخدم `npm ci` ثم `npm run build:odoo` لتحديث الواجهة المرفقة. يستخدم أودو عرض النموذج الأصلي في الواجهة الداخلية، وتستخدم واجهة البوابة نفس مكوّن المحادثة. تعمل معاينة التدريب السابقة بصورة مستقلة عبر `npm run dev` ويمكن بناؤها عبر `npm run build`.
 
-## Architecture requirements before live mode
+شغّل اختبارات التكامل على قاعدة اختبار عبر `odoo-bin -d TEST_DB -i matjari_assistant --test-tags /matjari_assistant --stop-after-init` مع ضبط مسارات الإضافات واتصال PostgreSQL. ومن هذا المجلد يمكن تشغيل اختبارات مدقق مسودة التدريب عبر `python -m unittest discover -s backend`.
 
-Fetch resolved Odoo views and field metadata with the current user's access rights, default_get, relational choices and onchange behavior. Static XML alone is not the effective runtime view. Never invent IDs, currencies, choices, permissions or model methods. Do not forward arbitrary model-generated routes or ORM calls. Use existing controllers for family, merchant accounts, vouchers. Identity stays in the existing CSRF-protected browser flow, not the LLM.
-
-For voucher approval use the existing options and confirmation endpoints, which call the native accounting implementation atomically. Never create a second payment or payment ledger in OpenUI.
-
-No live Odoo connection, user session bridge, agent streaming, Flutter renderer or production deployment is implemented yet. Source branches are recorded in the contract; their deployed versions still need verification.
+يوثّق `contracts/odoo-surfaces.json` مصادر العقود. يعتمد التكامل الحي على جلسة أودو الحالية ويستخدم مسارات محددة لكل عملية. لا يتطلب تشغيله مفتاح API. هذه الواجهة للويب والجوال عبر المتصفح. تطبيق Flutter وتدفق وكيل لغوي مستقل خارج هذا التنفيذ.

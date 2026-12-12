@@ -1,0 +1,13 @@
+<odoo>
+    <record id="product_editor" model="ir.actions.client">
+        <field name="name">مساعد متجري</field>
+        <field name="tag">matjari_assistant.product</field>
+        <field name="path">matjari-chat</field>
+    </record>
+    <record id="assistant_page" model="ir.actions.act_url">
+        <field name="name">مساعد متجري</field>
+        <field name="url">/matjari/assistant</field>
+        <field name="target">self</field>
+    </record>
+    <menuitem id="menu_assistant" name="مساعد متجري" action="assistant_page" groups="base.group_user"/>
+</odoo>

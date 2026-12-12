@@ -1,0 +1,19 @@
+<templates xml:space="preserve">
+    <t t-name="matjari_assistant.ProductConversation">
+        <main dir="rtl" class="o_action overflow-auto p-3">
+            <div t-att-class="this.state.editing ? 'd-none' : ''">
+                <matjari-chat native-product="" t-on-matjari-product="this.openProduct"/>
+            </div>
+            <t t-if="this.state.editing">
+                <p>أدخل اسم الصنف واختر وحدته وسعره، ثم اضغط حفظ.</p>
+                <View t-key="this.state.generation" resModel="'product.template'" type="'form'"
+                      context="{form_view_ref: 'product.product_template_only_form_view'}"
+                      preventCreate="true" onSave.bind="this.onSaved" onDiscard.bind="this.closeProduct"/>
+            </t>
+            <section t-if="this.state.saved" role="status">
+                <p>حُفظ الصنف «<t t-esc="this.state.saved"/>» في أودو.</p>
+                <button type="button" class="btn btn-primary" t-on-click="this.startAnother">إضافة صنف آخر</button>
+            </section>
+        </main>
+    </t>
+</templates>
